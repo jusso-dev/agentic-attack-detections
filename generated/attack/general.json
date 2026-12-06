@@ -1,5 +1,5 @@
 {
- "description": "37 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "description": "49 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
  "domain": "enterprise-attack",
  "gradient": {
   "colors": [
@@ -29,6 +29,13 @@
    "techniqueID": "T1003.006"
   },
   {
+   "comment": "KQL hunt: Commands reading several kinds of secret files",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1003.008"
+  },
+  {
    "comment": "KQL hunt: Kerberos user enumeration and SMB or WinRM fan-out from one address",
    "enabled": true,
    "score": 1,
@@ -41,6 +48,13 @@
    "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1021.006"
+  },
+  {
+   "comment": "Sentinel analytics: VShell SNOWLIGHT stager request, or a Linux process run from memory as a kernel worker; Sigma: Process Started From Memory or Posing as a Kernel Worker on Linux",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1036.004"
   },
   {
    "comment": "Sigma: Svchost Running Outside the Windows System Folder; Sigma: Windows System Binary Name Running From the Wrong Folder",
@@ -78,9 +92,9 @@
    "techniqueID": "T1059"
   },
   {
-   "comment": "Sigma: Web or Database Service Spawns a Shell or Download Tool on Windows",
+   "comment": "Sigma: Run Key Named Updater That Starts PowerShell; Sigma: Web or Database Service Spawns a Shell or Download Tool on Windows",
    "enabled": true,
-   "score": 1,
+   "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1059.001"
   },
@@ -106,11 +120,25 @@
    "techniqueID": "T1069.003"
   },
   {
+   "comment": "KQL hunt: Short-lived web shells with numbered names",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1070.004"
+  },
+  {
    "comment": "KQL hunt: A server calls back to the address that was probing it; KQL hunt: One host calling one outside server at a steady interval",
    "enabled": true,
    "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1071"
+  },
+  {
+   "comment": "Sentinel analytics: AdaptixC2 default beacon user agent or persistence on a host; Sigma: AdaptixC2 Beacon With the Default HTTP Profile User Agent",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1071.001"
   },
   {
    "comment": "KQL hunt: Servers resolving out-of-band testing domains: blind bugs being confirmed against you",
@@ -141,9 +169,9 @@
    "techniqueID": "T1087.004"
   },
   {
-   "comment": "KQL hunt: One site probed through hundreds of rotating proxy addresses",
+   "comment": "KQL hunt: One site probed through hundreds of rotating proxy addresses; Sentinel analytics: FRP or NPS reverse tunnel client started on a host; Sigma: FRP or NPS Reverse Tunnel Client Started",
    "enabled": true,
-   "score": 1,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1090.002"
   },
@@ -176,9 +204,9 @@
    "techniqueID": "T1102"
   },
   {
-   "comment": "KQL hunt: Servers calling webhook and tunnel services, or downloading from a bare address",
+   "comment": "KQL hunt: Servers calling webhook and tunnel services, or downloading from a bare address; Sentinel analytics: VShell SNOWLIGHT stager request, or a Linux process run from memory as a kernel worker; Sigma: SNOWLIGHT Stager Fetching a VShell Payload",
    "enabled": true,
-   "score": 1,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1105"
   },
@@ -225,9 +253,9 @@
    "techniqueID": "T1505.001"
   },
   {
-   "comment": "KQL hunt: Scripts written into web directories; KQL hunt: Web and database services starting shells and download tools; Sigma: Web or Database Service Spawns a Shell or Download Tool on Linux; Sigma: Web or Database Service Spawns a Shell or Download Tool on Windows",
+   "comment": "KQL hunt: Scripts written into web directories; KQL hunt: Short-lived web shells with numbered names; KQL hunt: Web and database services starting shells and download tools; Sigma: Web or Database Service Spawns a Shell or Download Tool on Linux; Sigma: Web or Database Service Spawns a Shell or Download Tool on Windows",
    "enabled": true,
-   "score": 4,
+   "score": 5,
    "showSubtechniques": true,
    "techniqueID": "T1505.003"
   },
@@ -246,6 +274,13 @@
    "techniqueID": "T1530"
   },
   {
+   "comment": "Sentinel analytics: AdaptixC2 default beacon user agent or persistence on a host; Sigma: Run Key Named Updater That Starts PowerShell",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1547.001"
+  },
+  {
    "comment": "Sentinel analytics: CloudWatch logs searched for secrets; Sigma: CloudWatch Logs Searched for Secrets",
    "enabled": true,
    "score": 2,
@@ -253,11 +288,18 @@
    "techniqueID": "T1552"
   },
   {
-   "comment": "KQL hunt: Configuration and backup file theft, and probes of internet-facing WSUS servers; Sentinel analytics: Configuration or backup file served to an external address during probing",
+   "comment": "KQL hunt: Commands reading several kinds of secret files; KQL hunt: Configuration and backup file theft, and probes of internet-facing WSUS servers; Sentinel analytics: Configuration or backup file served to an external address during probing",
    "enabled": true,
-   "score": 2,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1552.001"
+  },
+  {
+   "comment": "KQL hunt: Commands reading several kinds of secret files",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1552.004"
   },
   {
    "comment": "KQL hunt: Bulk Key Vault secret reads",
@@ -288,9 +330,9 @@
    "techniqueID": "T1567.004"
   },
   {
-   "comment": "KQL hunt: Servers calling webhook and tunnel services, or downloading from a bare address",
+   "comment": "KQL hunt: Servers calling webhook and tunnel services, or downloading from a bare address; Sentinel analytics: FRP or NPS reverse tunnel client started on a host; Sigma: FRP or NPS Reverse Tunnel Client Started",
    "enabled": true,
-   "score": 1,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1572"
   },
@@ -302,9 +344,9 @@
    "techniqueID": "T1573"
   },
   {
-   "comment": "Sigma: Svchost Running Outside the Windows System Folder",
+   "comment": "Sentinel analytics: AdaptixC2 default beacon user agent or persistence on a host; Sigma: Svchost Running Outside the Windows System Folder; Sigma: msimg32.dll Written to the User Templates Folder",
    "enabled": true,
-   "score": 1,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1574.001"
   },
@@ -316,16 +358,16 @@
    "techniqueID": "T1580"
   },
   {
-   "comment": "KQL hunt: One site probed through hundreds of rotating proxy addresses",
+   "comment": "KQL hunt: One client sweeping many paths in a minute; KQL hunt: One site probed through hundreds of rotating proxy addresses",
    "enabled": true,
-   "score": 1,
+   "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1595.002"
   },
   {
-   "comment": "KQL hunt: Configuration and backup file theft, and probes of internet-facing WSUS servers",
+   "comment": "KQL hunt: Configuration and backup file theft, and probes of internet-facing WSUS servers; KQL hunt: One client sweeping many paths in a minute",
    "enabled": true,
-   "score": 1,
+   "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1595.003"
   },
@@ -335,6 +377,13 @@
    "score": 1,
    "showSubtechniques": true,
    "techniqueID": "T1606.001"
+  },
+  {
+   "comment": "Sentinel analytics: VShell SNOWLIGHT stager request, or a Linux process run from memory as a kernel worker; Sigma: Process Started From Memory or Posing as a Kernel Worker on Linux",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1620"
   }
  ],
  "versions": {
