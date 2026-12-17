@@ -47,11 +47,13 @@ The capture is test traffic written from the framework source code and published
 | Microsoft Sentinel | [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FThreatDefence%2Fagentic-attack-detections%2Fmain%2Fdeploy%2Fsentinel%2Fagentic-attack-detections.json) One deployment creates every analytics rule (disabled until you enable them), the hunting queries and the `AGENTIC_IOCs` watchlist. Give it the workspace name. It carries one indicator sweep for all frameworks; [`deploy/sentinel/`](deploy/sentinel) has one template per framework too, each with that framework's own sweep. Run the hunts in each folder's `hunting-order.md` order |
 | Defender XDR | Run the hunts from `frameworks/*/sentinel/hunting/` in advanced hunting. They work where the tables exist |
 | Suricata | Download [`agentic-attack-detections.rules`](https://github.com/ThreatDefence/agentic-attack-detections/releases/latest/download/agentic-attack-detections.rules) from the latest release, or add the `.rules` files from `frameworks/*/suricata/` and `behaviors/suricata/`. If you run inline, read [Running inline (IPS)](#running-inline-ips) first. HTTP rules need cleartext or decrypted traffic. DNS and TLS SNI rules work on encrypted traffic |
-| Zeek | Install the behaviors package with `zkg install https://github.com/ThreatDefence/agentic-attack-detections` (or load `behaviors/zeek/agentic-behaviors/` by path), set `server_nets` to your server ranges ([setup](behaviors/zeek/README.md)), load the framework scripts `frameworks/artex/zeek/artex/`, `frameworks/cyberstrikeai/zeek/cyberstrikeai/`, `frameworks/hexstrike/zeek/hexstrike/`, `frameworks/autocve/zeek/autocve/` and `frameworks/luan1aoagent/zeek/luan1aoagent/`, and feed `frameworks/*/zeek/intel/*.intel` to the Intel framework |
+| Zeek | Install the package with `zkg install https://github.com/ThreatDefence/agentic-attack-detections` (or load `behaviors/zeek/agentic-behaviors/` by path) and set `server_nets` to your server ranges ([setup](behaviors/zeek/README.md)). It loads the behavior checks and every framework script (ARTEX, Cairn, CyberStrikeAI, HexStrike, Hermes Agent, AutoCVE, LuaN1aoAgent); [setup](behaviors/zeek/README.md#load-only-some-scripts) shows how to load only some. Feed `frameworks/*/zeek/intel/*.intel` to the Intel framework |
 | YARA | Scan container layers, home folders, `/tmp` and web roots with `frameworks/*/yara/` |
 | Any SIEM with Sigma | Convert `frameworks/*/sigma/`, `behaviors/sigma/` and `general/sigma/` with `sigma convert`, or take the conversions in [`generated/`](generated) |
 | Splunk | Install [`agentic-attack-detections-splunk.tgz`](https://github.com/ThreatDefence/agentic-attack-detections/releases/latest/download/agentic-attack-detections-splunk.tgz) from the latest release (Apps > Install app from file). One app has the searches for every framework, the indicator lookups and a dashboard with a card per framework. Point the `aad_indexes` macro at your indexes. [Setup](deploy/splunk) |
-| Elastic | Import [`agentic-attack-detections.ndjson`](https://github.com/ThreatDefence/agentic-attack-detections/releases/latest/download/agentic-attack-detections.ndjson) through Security > Rules > Import, or post it to `/api/detection_engine/rules/_import`. One file carries every framework, the AI agent behaviors and the general intrusion rules, all disabled: the Sigma rules as query rules, the correlations as ES\|QL rules, the hand-written ARTEX rules, and an indicator match rule. For that one, load [`agentic-attack-indicators.ndjson`](https://github.com/ThreatDefence/agentic-attack-detections/releases/latest/download/agentic-attack-indicators.ndjson) with `POST logs-ti_agentic_attacks-default/_bulk`. Point the index patterns at your own data before you enable them. [Details](generated/elastic_ndjson) |
+| Elastic | Import [`agentic-attack-detections.ndjson`](https://github.com/ThreatDefence/agentic-attack-detections/releases/latest/download/agentic-attack-detections.ndjson) through Security > Rules > Import, or post it to `/api/detection_engine/rules/_import`. One file carries every framework, the AI agent behaviors and the general intrusion rules, all disabled: the Sigma rules as query rules, the correlations as ES\|QL rules, the hand-written ARTEX rules, a rule over the alerts of the others (three ATT&CK tactics on one host or user in 15 minutes), and an indicator match rule. For that one, load [`agentic-attack-indicators.ndjson`](https://github.com/ThreatDefence/agentic-attack-detections/releases/latest/download/agentic-attack-indicators.ndjson) with `POST logs-ti_agentic_attacks-default/_bulk`. Point the index patterns at your own data before you enable them. [Details](generated/elastic_ndjson) |
+| Wazuh | SOCFortress maintains Wazuh rules built from this repository in [Agentic AI Attacks](https://github.com/socfortress/Wazuh-Rules/tree/main/Agentic%20AI%20Attacks): Sysmon for Windows and Linux, CloudTrail, web logs, and alerts from this repository's Suricata and YARA rules. Install them with the rest of [socfortress/Wazuh-Rules](https://github.com/socfortress/Wazuh-Rules) |
+| Security Onion | Add the Suricata rules as a rule source, and this repository as a Sigma and a YARA rules repository, in the Detections settings ([setup](deploy/securityonion)) |
 | A WAF: Cloudflare, AWS WAF or Azure WAF | Deploy the rules in [`waf/`](waf): framework user agents, probe markers and unsigned JWT probes to block, and reported addresses to challenge. A WAF is optional. It adds blocking at the edge to the detections, it doesn't replace them |
 | A threat intelligence platform | Import `feeds/stix2.1-bundle.json`, or the per-framework lists in `feeds/by-framework/`. Steps for MISP and OpenCTI, and which fields arrive: [docs/threat-intelligence-platforms.md](docs/threat-intelligence-platforms.md) |
 
@@ -59,17 +61,17 @@ The capture is test traffic written from the framework source code and published
 
 | | KQL hunts | Sentinel analytics | Sigma | Suricata | YARA | Zeek | Indicators |
 |---|---|---|---|---|---|---|---|
-| [ARTEX](frameworks/artex) | 15 | 3 | 16 | 46 | 4 | script, intel | 247 |
+| [ARTEX](frameworks/artex) | 16 | 4 | 16 | 46 | 4 | script, intel | 247 |
 | [Cairn](frameworks/cairn) | 6 | 2 | 3 | 26 | 6 | intel | 73 |
 | [PentAGI](frameworks/pentagi) | 5 | 2 | 3 | 10 | 3 | intel | 39 |
 | [HexStrike](frameworks/hexstrike) | 4 | 2 | 3 | 7 | 3 | script, intel | 22 |
 | [CyberStrikeAI](frameworks/cyberstrikeai) | 5 | 2 | 7 | 11 | 4 | script, intel | 74 |
 | [Strix](frameworks/strix) | 3 | 1 | 3 | 5 | 3 | intel | 49 |
 | [Hermes Agent](frameworks/hermes) | 4 | 2 | 3 | 7 | 4 | intel | 79 |
-| [Agent Zero](frameworks/agent-zero) | 2 | | 1 | 3 | 1 | intel | 8 |
-| [RedAmon](frameworks/redamon) | 3 | | 3 | 10 | 1 | intel | 19 |
-| [Xalgorix](frameworks/xalgorix) | 3 | | 3 | 10 | 1 | intel | 24 |
-| [Pentest Swarm AI](frameworks/pentestswarm) | 3 | | 3 | 11 | 1 | intel | 15 |
+| [Agent Zero](frameworks/agent-zero) | 2 | 1 | 1 | 3 | 1 | intel | 8 |
+| [RedAmon](frameworks/redamon) | 3 | 1 | 3 | 10 | 1 | intel | 19 |
+| [Xalgorix](frameworks/xalgorix) | 3 | 1 | 3 | 10 | 1 | intel | 24 |
+| [Pentest Swarm AI](frameworks/pentestswarm) | 3 | 1 | 3 | 11 | 1 | intel | 15 |
 | [Decepticon](frameworks/decepticon) | 3 | 1 | 6 | 15 | 6 | intel | 31 |
 | [Shannon](frameworks/shannon) | 3 | 1 | 3 | 3 | 5 | intel | 21 |
 | [PentestGPT](frameworks/pentestgpt) | 3 | 1 | 3 | 9 | 3 | intel | 23 |
@@ -78,7 +80,7 @@ The capture is test traffic written from the framework source code and published
 | [HackSynth](frameworks/hacksynth) | 3 | 1 | 4 | 1 | 2 | intel | 10 |
 | [VulnBot](frameworks/vulnbot) | 3 | 1 | 3 | 5 | 2 | intel | 15 |
 | [AutoPT](frameworks/autopt) | 3 | 1 | 4 | 6 | 2 | intel | 8 |
-| [PentestAgent (paper code)](frameworks/pentestagent) | 3 |  | 3 | 3 | 2 | intel | 11 |
+| [PentestAgent (paper code)](frameworks/pentestagent) | 3 | 1 | 3 | 3 | 2 | intel | 11 |
 | [PentestAgent (GH05TCREW)](frameworks/ghostcrew-pentestagent) | 3 | 1 | 3 | 3 | 1 | intel | 10 |
 | [DarkMoon](frameworks/darkmoon) | 4 | 1 | 4 | 12 | 3 | intel | 29 |
 | [NyxStrike](frameworks/nyxstrike) | 3 | 1 | 4 | 17 | 3 | intel | 38 |
@@ -125,21 +127,34 @@ The capture is test traffic written from the framework source code and published
 | [Cochise](frameworks/cochise) | 3 | 1 | 3 | 1 | 3 | intel | 9 |
 | [Deadend CLI](frameworks/deadend-cli) | 3 | 1 | 5 | 8 | 2 | intel | 16 |
 | [Ares](frameworks/ares) | 4 | 1 | 9 | 6 | 6 | intel | 20 |
-| [Offensive prompt packs](frameworks/prompt-packs) |  |  | 4 |  | 8 | intel | 25 |
-| [AutoCVE](frameworks/autocve) | | | | 2 | | script | |
-| [LuaN1aoAgent](frameworks/luan1aoagent) | | | | 4 | | script | |
-| [AI agent behaviors](behaviors) | 9 | 3 | 10 | 44 | | package | |
-| [General intrusion](general) | 18 | 3 | 16 | | | | |
+| [Offensive prompt packs](frameworks/prompt-packs) | 1 | 1 | 4 |  | 8 | intel | 25 |
+| [exploit_agent](frameworks/exploit-agent) | | | | | 1 | | |
+| [AutoCVE](frameworks/autocve) | 1 | 1 | | 2 | | script | |
+| [LuaN1aoAgent](frameworks/luan1aoagent) | 1 | 1 | | 4 | | script | |
+| [CyberStrike](frameworks/cyberstrike) | 1 | 1 | | | | | |
+| [T3MP3ST](frameworks/t3mp3st) | 1 | 1 | | | | | |
+| [open-kritt](frameworks/open-kritt) | 1 | 1 | | | | | |
+| [AIRecon](frameworks/airecon) | 1 | 1 | | | | | |
+| [Z3r0](frameworks/z3r0) | 1 | 1 | | | | | |
+| [AIDA](frameworks/aida) | 1 | 1 | | | | | |
+| [REDCELL](frameworks/redcell) | 1 | 1 | | | | | |
+| [BugTraceAI](frameworks/bugtraceai) | 1 | 1 | | | | | |
+| [Vulnerator AI](frameworks/vulnerator-ai) | 1 | 1 | | | | | |
+| [WormXGPT](frameworks/wormxgpt) | 1 | 1 | | | | | |
+| [AI agent behaviors](behaviors) | 14 | 8 | 11 | 56 | | package | |
+| [General intrusion](general) | 21 | 6 | 22 | | | | |
 
 Every rule names its MITRE ATT&CK techniques. [docs/attack-coverage.md](docs/attack-coverage.md) lists them per framework with links to the rules, and [`generated/attack/`](generated/attack) has an ATT&CK Navigator layer per framework and one for everything.
 
-The other eleven console-level folders (CyberStrike, Vulnerator AI, AIDA, BugTraceAI, Z3r0, AIRecon, open-kritt, REDCELL, T3MP3ST, WormXGPT, Chufeng Agent Core) have no rules yet: they describe the console and the tool, and their exposure searches are in `exposure/`. Suricata counts are hand-written rules; each framework also has address rules generated from its indicators. Some indicators belong to more than one framework. Every framework is in the [Splunk app](deploy/splunk). ARTEX also has Elastic rules and ES\|QL queries, and an osquery pack.
+Chufeng Agent Core (no public source code) has no rules yet: its folder describes the console and its exposure search is in `exposure/`. Suricata counts are hand-written rules; each framework also has address rules generated from its indicators. Some indicators belong to more than one framework. Every framework is in the [Splunk app](deploy/splunk). ARTEX also has Elastic rules and ES\|QL queries, and an osquery pack.
 
 ## Frameworks
 
+CISA's alert of November 30, 2026, [Defending Against Malicious Use of Agentic Offensive Frameworks](https://www.cisa.gov/news-events/alerts/2026/11/30/defending-against-malicious-use-agentic-offensive-frameworks), names ARTEX, Cairn, PentAGI, HexStrike and CyberStrikeAI. All five have a folder here.
+
 | Framework | What it is | Seen in |
 |---|---|---|
-| [ARTEX](frameworks/artex) | Go planner and worker agents with a web console. AntiFox is the same code renamed | Storm-0940, Storm-3358, VAPOR PANDA and criminal groups, against Microsoft 365, Okta, AWS, Azure, web applications and Active Directory |
+| [ARTEX](frameworks/artex) | Go planner and worker agents with a web console. AntiFox is the same code renamed | Storm-0940, Storm-3358, VAPOR PANDA and criminal groups, against Microsoft 365, Okta, AWS, Azure, web applications and Active Directory. Microsoft also names Onyx Sleet, Pearl Sleet, Crystal Typhoon and Salt Typhoon as users |
 | [Cairn](frameworks/cairn) | Python engine that drives Claude Code, Codex and Pi coding agents in Kali containers | Online retailers, payment sites, Japanese web applications and WSUS servers |
 | [PentAGI](frameworks/pentagi) | Go multi-agent platform that runs Kali tools in a container per engagement | Intrusions GTIG and Mandiant reported since August 2026, and a PaperCut exploitation operator's infrastructure |
 | [HexStrike](frameworks/hexstrike) | Python MCP server that gives any AI assistant about 150 security tools over an unauthenticated API | NetScaler exploitation discussion in 2025, and intrusions GTIG and Mandiant reported |
@@ -205,6 +220,7 @@ The other eleven console-level folders (CyberStrike, Vulnerator AI, AIDA, BugTra
 | [Deadend CLI](frameworks/deadend-cli) | Black-box web pentest agent: a Bun terminal UI driving a Python agent with sandboxed tools | No public report of use in an attack. Covered from its source code |
 | [Ares](frameworks/ares) | Dreadnode's Rust multi-agent platform that chains impacket, NetExec and certipy against Active Directory; it ships its own detections | No public report of use in an attack. Covered from its source code |
 | [Offensive prompt packs](frameworks/prompt-packs) | Four projects with no agent code (Claude-Red, pentest-ai-agents, codex-redteam-mode, vibe-pentest) that turn a coding agent into an attack tool | No public report of use in an attack. Covered from their files |
+| [exploit_agent](frameworks/exploit-agent) | Multi-agent tool that compares web application code before and after a patch, drafts an exploit and runs it with no person involved. No public code | Found by Google's GTIG on an exposed staging server, with interest in French media, entertainment and education sites. Covered from two published strings only |
 | [AutoCVE](frameworks/autocve) | Python platform whose agents audit source code for new CVEs and write reports, with a web console and an API | No public report of use in an attack. 256 consoles exposed |
 | [CyberStrike](frameworks/cyberstrike) | TypeScript offensive security harness with a browser extension, an injection prober and a callback server. Not CyberStrikeAI | No public report of use in an attack |
 | [Vulnerator AI](frameworks/vulnerator-ai) | OODA-loop pentest agent: a Hermes Agent brain driving Kali and Playwright tools over MCP | No public report of use in an attack |
@@ -286,10 +302,17 @@ The addresses, with the port and the fingerprint that found each one, are in [`e
 
 | Behavior | Rules |
 |---|---|
-| An attack tool started under an AI agent CLI (Claude Code, Qwen Code, Kimi CLI, Codex, opencode, Hermes, Cairn's workers), found from the process tree | KQL hunt, Sentinel analytics rule, Sigma |
+| An attack tool started under an AI agent CLI (Claude Code, Qwen Code, Kimi CLI, Codex, opencode, Hermes, Gemini CLI, GitHub Copilot CLI, OpenClaw, Aider, Cursor Agent CLI, Goose, Sourcegraph Amp, Mistral Vibe, Cairn's Pi workers), found from the process tree | KQL hunt, Sentinel analytics rule, Sigma |
+| Offensive MCP servers (MetasploitMCP, BloodHound-MCP-AI, pentest-mcp, pentestMCP, autopentest-ai, sliver-mcp, kali_mcp) or any MCP server spawning attack tools | KQL hunt, Sentinel analytics rule |
+| Exposed MCP servers reached from outside loopback or external probing of `/mcp`, `/sse` and `/.well-known/mcp.json` | KQL hunt, Sentinel analytics rule |
+| AI agent and MCP configuration tampering (`.mcp.json`, `.claude/settings.json`, `.cursor/mcp.json`, `.gemini/settings.json`, `.openclaw/openclaw.json`), suspicious `mcp-remote` command injection, and offensive plugins such as RedCat | KQL hunt, Sentinel analytics rule |
+| OpenClaw (formerly ClawdBot/Moltbot) autonomous gateway exposed on port 18789 or driving attack tools and reverse tunnels | KQL hunt, Sentinel analytics rule |
 | Servers calling AI model APIs: Chinese models (DeepSeek, Qwen, GLM, Kimi, MiniMax, Doubao), gateways such as OpenRouter, and Western APIs | KQL hunt, Sigma, Zeek |
 | An AI agent's page reader on your application next to attack traffic from the same address | KQL hunt, Sigma, Suricata, Zeek |
 | An attack agent proving it can write to a container registry: a push to a repository named after the agent (`artex-i<id>`, `hermes-h<id>-writecheck`, `csai-push-probe`) or after a write test | Sigma, Suricata |
+| Probes of your own servers for what AI tooling leaves behind: an AI assistant's credential or MCP configuration file at the web root, an MCP `initialize` from outside, and a model list (`/v1/models`, `/api/tags`). Separate alerts say when the server answered: the file was served, or an MCP or model server answered a client that sent no credentials | KQL hunt, Sigma, Suricata, Zeek, WAF |
+| Attack tools served or called over MCP, whatever the server is called: a `tools/list` answer that offers a scanner and an exploitation or credential tool, and a `tools/call` for one | Suricata, Zeek |
+| The speed of the whole chain: alerts from three or more rules, of three or more ATT&CK tactics, that name one host, account or address inside 15 minutes. It reads the alerts of the other rules and needs no framework name | Sentinel analytics rule, Splunk search, Elastic rule |
 | Several unrelated user agent families from one address inside a minute | KQL hunt |
 | Password spray at a fixed rhythm of about one attempt a second | KQL hunt, Sentinel analytics rule |
 | One application asking for tokens to many resources in minutes, and Azure validate sweeps across many resource types in seconds | KQL hunt, Sigma |
@@ -311,12 +334,17 @@ The addresses, with the port and the fingerprint that found each one, are in [`e
 | Applications that guess secrets, change their own access or call Microsoft Graph in scripted bursts | KQL hunt, Sentinel analytics rule, Sigma |
 | Bulk Key Vault secret reads, CloudWatch searches for secrets and Cognito sign-up abuse | KQL hunt, Sentinel analytics rule, Sigma |
 | Web or database services starting shells or download tools, and scripts written into web folders | KQL hunt, Sigma |
+| Short-lived web shells with numbered names: three or more script files in a web folder, created and deleted within ten minutes, whose names differ only in their digits | KQL hunt |
+| One account whose commands name three or more kinds of secret file in ten minutes: the password file, `.env` files, SSH keys, cloud credential files, database client files and application configuration | KQL hunt |
 | Servers calling webhook, callback and tunnel services, or downloading from a bare address | KQL hunt, Sigma |
 | Windows system binary names such as svchost.exe running from the wrong folder | Sigma |
 | Unsigned (alg none) tokens sent to a web application | Sigma |
+| Attack tools found on the same hosts as ARTEX and Hermes consoles: the AdaptixC2 beacon's default user agent, its Updater Run key and msimg32.dll in the Templates folder | Sentinel analytics rule, Sigma |
+| The SNOWLIGHT stager fetching VShell, and a Linux process run from memory or named like a kernel worker | Sentinel analytics rule, Sigma |
+| FRP and NPS reverse tunnel clients, by name, configuration file or the arguments a renamed client keeps | Sentinel analytics rule, Sigma |
 | An inside host scanning: 50 refused connections in 10 seconds, or 30 new connections in a minute to outside ports ordinary clients do not use | Suricata |
 | DNS name guessing: one host looking up 50 different names under one domain | Hunt over `eve.json` |
-| Web path guessing: 50 different paths with four in five answered 404, 401 or 403 | Hunt over `eve.json` |
+| Web path guessing: 50 different paths with four in five answered 404, 401 or 403, or 100 different paths and 50 client errors from one client in a minute (Microsoft's threshold) | Hunt over `eve.json`, KQL hunt |
 | Three different kinds of web attack (file read, SQL injection, request forgery, command injection, script injection, template injection, unsigned token) from one address in a minute | Suricata |
 | A web server that was attacked in the last two minutes downloading from a bare address with curl, wget, certutil or PowerShell | Suricata |
 | One host calling one outside server at a steady interval, hour after hour | KQL hunt, hunt over `eve.json` |
